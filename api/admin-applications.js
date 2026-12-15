@@ -113,7 +113,7 @@ module.exports=async function handler(req,res){
     }
    }else if(linked.ok){
     const memberNumber="NSWRC-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
-    const created=await fetch(base()+"/rest/v1/members",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({source_application_id:id,member_number:memberNumber,full_name:encrypt(app.full_name),full_name_kana:app.full_name_kana?encrypt(app.full_name_kana):"",email:app.email,radio_license_number:app.radio_license_number?encrypt(app.radio_license_number):"",affiliation:app.affiliation||"",grade:app.grade||"",callsign:app.callsign||"",radio_license_status:app.radio_license_status||"unknown",radio_license_class:app.radio_license_class||"",region:app.region||"",joined_at:new Date().toISOString(),membership_status:"active",email_opt_in:false})});
+    const created=await fetch(base()+"/rest/v1/members",{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({source_application_id:id,member_number:memberNumber,full_name:encrypt(app.full_name),full_name_kana:app.full_name_kana?encrypt(app.full_name_kana):"",email:app.email,radio_license_number:app.radio_license_number?encrypt(app.radio_license_number):"",affiliation:app.affiliation||"",grade:app.grade||"",callsign:app.callsign||"",radio_license_status:app.radio_license_status||"unknown",radio_license_class:app.radio_license_class||"",region:app.region||"",joined_at:new Date().toISOString(),membership_status:"active",email_opt_in:app.email_opt_in===true})});
     memberCreated=created.ok;memberWarning=!created.ok;
    }else memberWarning=true;
   }
