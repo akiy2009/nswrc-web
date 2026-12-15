@@ -263,29 +263,22 @@ async function saveDetail(){if(!selectedApplication)return;const note=$("detail-
 function updateApprovalNoticeUI(){const approved=selectedApplication?.status==="approved",sent=!!selectedApplication?.approval_notice_sent_at; $("approval-mail").hidden=!approved||sent; $("approval-mail-sent").hidden=!approved||sent||!approvalMailOpened; if(sent)$("approval-mail-panel").hidden=true; if(approved&&!sent)$("detail-feedback").textContent=approvalMailOpened?"文面をコピー済みです。宛先を確認して実際に送信した後、「送信済みとして記録」を押してください。":"入会承認後は、本人への結果連絡が必要です。共通文面をコピーしてメールソフトから送信してください。";if(sent)$("detail-feedback").textContent="承認通知の送信済み記録："+new Date(selectedApplication.approval_notice_sent_at).toLocaleString("ja-JP");}
 function composeApprovalMail(){
  if(!selectedApplication||selectedApplication.status!=="approved"){notify("承認済みの申込のみ通知できます。");return;}
+ const member=members.find(m=>m.source_application_id===selectedApplication.id);
+ const memberNo=member?.member_number||"会員番号は管理画面でご確認ください";
+ const joined=member?.joined_at?new Date(member.joined_at).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"}):"入会日未設定";
  const subject="【全国学生無線通信研究会】入会承認のお知らせ";
- const body="入会申込者様\n\nこのたびは、全国学生無線通信研究会へお申し込みいただき、誠にありがとうございます。\n\n理事による審査の結果、入会が承認されましたので、お知らせいたします。\n\n今後の活動案内やイベント情報は、公式サイトおよび研究会からのお知らせをご確認ください。活動への参加方法や手続きについてご不明な点がございましたら、公式サイトのお問い合わせフォームからご連絡ください。\n\nなお、通常の活動案内メールは、メール配信に同意された方へお送りします。\n\nご入会いただき、誠にありがとうございます。今後ともよろしくお願いいたします。\n\n――――――――――――――――\n全国学生無線通信研究会\n運営事務局\nhttps://www.nswrc.jp/\n――――――――――――――――";
+ const hasRadioData=!!(selectedApplication.callsign||selectedApplication.radio_license_status&&selectedApplication.radio_license_status!=="unknown"||selectedApplication.radio_license_class);
+ const isJr5YhqMember=!!(selectedApplication.callsign||selectedApplication.radio_license_status==="held");
+ const radioLicenseLabel=({held:"保有（確認済み）",not_held:"保有していない",unknown:"未回答"})[selectedApplication.radio_license_status]||"未回答";
+ const radioProfile=hasRadioData?"■ 2. ご登録の無線情報\nコールサイン："+(selectedApplication.callsign||"未登録")+"\n無線従事者免許："+radioLicenseLabel+"\n免許の種類："+(selectedApplication.radio_license_class||"未登録")+"\n免許証番号：個人情報保護のため、本メールには記載していません。\n\n":"";
+ const radioJoinNotice=isJr5YhqMember?"■ 3. 社団局 JR5YHQについて\nご登録いただいたコールサイン、または無線従事者免許の保有確認に基づき、社団局 JR5YHQ の構成員として取り扱います。\n\n【無線設備の利用について】\n無線機などの無線設備は、設備ごとの登録・確認が別途必要です。使用を希望する場合は、事前に研究会へご連絡ください。登録・確認が完了するまでは、対象設備を使用しないでください。\n\n":"";
+ const body=selectedApplication.full_name+" 様\n\nこのたびは、全国学生無線通信研究会へお申し込みいただき、ありがとうございます。\n\n━━━━━━━━━━━━━━━━━━━━\n入会承認のお知らせ\n━━━━━━━━━━━━━━━━━━━━\n理事による審査の結果、入会が承認されました。\n\n■ 1. 会員情報\n会員番号："+memberNo+"\n入会日："+joined+"\n\n"+radioProfile+radioJoinNotice+"■ 4. 今後のご案内\n・通常の活動案内メールは、配信に同意された方へお送りします。\n・イベントへの参加方法は、各イベントのお知らせをご確認ください。\n・氏名、連絡先、無線資格等に変更があった場合は、研究会へご連絡ください。\n\n■ 5. お問い合わせ\nご不明な点や活動への参加方法については、公式サイトのお問い合わせフォームからご連絡ください。\nhttps://www.nswrc.jp/contact.html\n\nご入会いただき、誠にありがとうございます。今後ともよろしくお願いいたします。\n\n全国学生無線通信研究会\n運営事務局\nhttps://www.nswrc.jp/";
  $("approval-mail-subject").value=subject;
  $("approval-mail-body").value=body;
  $("approval-mail-panel").hidden=false;
  approvalMailOpened=false;
  $("approval-mail-sent").hidden=true;
- $("detail-feedback").textContent="共通文面を表示しました。コピーしてメールソフトへ貼り付け、宛先を確認して送信してください。個人情報は文面へ自動挿入されません。";
-}
-async function copyApprovalMail(mode){
- const subject=$("approval-mail-subject").value,body=$("approval-mail-body").value;
- const value=mode==="subject"?subject:mode==="body"?body:"件名："+subject+"\n\n"+body;
- try{
-  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);
-  else throw new Error("clipboard unavailable");
- }catch{
-  const temp=document.createElement("textarea");temp.value=value;temp.setAttribute("readonly","");temp.style.position="fixed";temp.style.opacity="0";document.body.append(temp);temp.select();
-  const copied=document.execCommand("copy");temp.remove();
-  if(!copied){notify("コピーできませんでした。文面を選択して手動でコピーしてください。");return;}
- }
- approvalMailOpened=true;
- updateApprovalNoticeUI();
- notify(mode==="subject"?"件名をコピーしました。":mode==="body"?"本文をコピーしました。":"件名と本文をコピーしました。");
+ $("detail-feedback").textContent="従来の承認通知文面を表示しました。氏名・会員番号・入会日・該当する無線情報は既存の申込／会員情報から反映されます。免許証番号はメールに記載しません。コピーしてメールソフトへ貼り付け、宛先を確認して送信してください。";
 }
 async function markApprovalMailSent(){if(!selectedApplication||selectedApplication.status!=="approved"||!approvalMailOpened)return;if(!confirm("メールソフトから本人へ承認通知を実際に送信しましたか？送信済みの場合のみ記録してください。"))return;const timestamp=new Date().toISOString();try{if(demoMode){selectedApplication.approval_notice_sent_at=timestamp;}else{await requestApi("PATCH",{id:selectedApplication.id,approval_notice_sent_at:timestamp});selectedApplication.approval_notice_sent_at=timestamp;}updateApprovalNoticeUI();notify("承認通知を送信済みとして記録しました。");await loadData();}catch(e){notify(e.message);}}
 $("approval-mail").addEventListener("click",composeApprovalMail);$("approval-mail-sent").addEventListener("click",markApprovalMailSent);$("approval-mail-copy-all").addEventListener("click",()=>copyApprovalMail("all"));$("approval-mail-copy-body").addEventListener("click",()=>copyApprovalMail("body"));$("approval-mail-copy-subject").addEventListener("click",()=>copyApprovalMail("subject"));
