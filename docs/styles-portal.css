@@ -929,3 +929,14 @@
   .ns-admin .ns-metric{min-height:108px;padding:14px}
   .ns-admin .ns-metric strong{font-size:28px}
 }
+
+/* Approval email: reusable text without loading applicant PII */
+.ns-admin .ns-approval-mail-panel{margin-top:18px;padding:18px;border:1px solid #d8e1e7;background:#f8fafb;display:grid;gap:14px}
+.ns-admin .ns-approval-mail-panel[hidden]{display:none}
+.ns-admin .ns-approval-mail-notice{display:grid;gap:4px;padding:12px 14px;border-left:3px solid #496b82;background:#eef3f6;color:#294b62;font-size:13px}
+.ns-admin .ns-approval-mail-notice span{line-height:1.7;color:#526675}
+.ns-admin .ns-approval-mail-panel label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#294b62}
+.ns-admin .ns-approval-mail-panel input,.ns-admin .ns-approval-mail-panel textarea{width:100%;box-sizing:border-box;border:1px solid #cbd6de;border-radius:3px;padding:11px 12px;background:#fff;color:#243746;font:inherit;font-weight:400;line-height:1.7}
+.ns-admin .ns-approval-mail-panel textarea{resize:vertical;min-height:250px;white-space:pre-wrap}
+.ns-admin .ns-approval-mail-actions{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:560px){.ns-admin .ns-approval-mail-panel{padding:12px}.ns-admin .ns-approval-mail-actions>*{width:100%}}
